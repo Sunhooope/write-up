@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Write Up · Mega Goal 1.1–1.6 Writing & Mastery Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Base typography and smooth theme transitions */
+    :root {
+      --bg-main: #f8fafc;
+      --card-bg: #ffffff;
+      --ink-main: #0f172a;
+      --ink-muted: #64748b;
+      --border-soft: #e2e8f0;
+      --brand-purple: #6d28d9;
+      --brand-pink: #db2777;
+      --brand-emerald: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--ink-main);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .glass-header {
+      background: linear-gradient(120deg, #4c1d95 0%, #6d28d9 48%, #be185d 100%);
+    }
+
+    .stage-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .stage-item:hover {
+      border-color: #c4b5fd;
+      box-shadow: 0 6px 18px rgba(109, 40, 217, 0.08);
+    }
+
+    .stage-item.active {
+      border-color: #7c3aed;
+      background: #faf5ff;
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.12);
+    }
+
+    .stage-item-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stage-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #1e1b4b;
+    }
+
+    .stage-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .stage-hint {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .pill-purple {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .pill-pink {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+
+    .pill-green {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .pill-amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-primary {
+      background: #6d28d9;
+      color: #ffffff;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #5b21b6;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #1e293b;
+      border-color: #cbd5e1;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-purple-soft {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border-color: #d8b4fe;
+    }
+
+    .btn-purple-soft:hover:not(:disabled) {
+      background: #e9d5ff;
+    }
+
+    .btn-pink-soft {
+      background: #fdf2f8;
+      color: #9d174d;
+      border-color: #fbcfe8;
+    }
+
+    .btn-pink-soft:hover:not(:disabled) {
+      background: #fce7f3;
+    }
+
+    .btn-red-soft {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .btn-red-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      color: #64748b;
+      font-size: 0.88rem;
+    }
+
+    /* Toast notification bar */
+    #toast-banner {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      max-width: 420px;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+
+    #toast-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-200 selection:text-purple-900">
+  <!-- Top Brand & Role Switcher Header -->
+  <header class="glass-header text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center font-extrabold text-xl border border-white/25">
+          W
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Write Up</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 border border-white/20">
+              Mega Goal 1.1–1.6
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-purple-100 mt-0.5">
+            Smart Writing Studio, Class Mastery, Role Permissions &amp; Curriculum Hub
+          </p>
+        </div>
+      </div>
+
+      <!-- Active Role Switcher & Quick Independent Role View -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs uppercase tracking-wider text-purple-200 font-semibold mr-1">Active Role:</span>
+        <button type="button" data-role="admin" class="role-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">
+          School Admin
+        </button>
+        <button type="button" data-role="teacher" class="role-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">
+          Teacher
+        </button>
+        <button type="button" data-role="student" class="role-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">
+          Student
+        </button>
+        <button type="button" id="open-role-focus-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-300 text-slate-900 hover:bg-amber-200 transition">
+          Focus Mode
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="bg-black/15 border-t border-white/10">
+      <div id="main-nav-tabs" class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto">
+        <button type="button" data-tab="studio" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Writing Studio
+        </button>
+        <button type="button" data-tab="curriculum" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Curriculum (MG 1.1–1.6)
+        </button>
+        <button type="button" data-tab="classes" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Classes &amp; Students
+        </button>
+        <button type="button" data-tab="staff" class="nav-tab admin-only px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Teachers &amp; Permissions
+        </button>
+        <button type="button" data-tab="backup" class="nav-tab staff-only px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Backup &amp; Restore
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Role Summary Banner -->
+  <section id="role-banner" class="max-w-7xl mx-auto px-4 sm:px-6 mt-5"></section>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- TAB 1: WRITING STUDIO -->
+    <section id="tab-studio" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Student, Class & Stage Selection -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <h2 class="text-base font-bold text-slate-900">Assignment Context</h2>
+
+            <div>
+              <label for="class-filter-select" class="block text-xs font-semibold text-slate-600 mb-1">Class / Section</label>
+              <select id="class-filter-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"></select>
+            </div>
+
+            <div>
+              <label for="student-select" class="block text-xs font-semibold text-slate-600 mb-1">Student</label>
+              <select id="student-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"></select>
+            </div>
+
+            <div>
+              <label for="stage-select" class="block text-xs font-semibold text-slate-600 mb-1">Mega Goal Unit / Stage</label>
+              <select id="stage-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"></select>
+            </div>
+
+            <div id="active-stage-card" class="rounded-xl bg-purple-50/80 border border-purple-200 p-3.5 space-y-1.5"></div>
+          </div>
+
+          <!-- Student Mastery Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Mastery &amp; Score</h3>
+              <span id="student-mastery-badge" class="pill pill-purple">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="student-mastery-bar" class="h-full bg-gradient-to-r from-purple-600 to-pink-600 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="student-mastery-note" class="text-xs text-slate-500"></p>
+          </div>
+        </div>
+
+        <!-- Right Column: Draft Editor & Smart Writing Evaluation -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Writing Draft Editor</h2>
+                <p class="text-xs text-slate-500">Write your paragraph or essay, check live word/sentence metrics, and evaluate mastery.</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                <span id="word-count-pill" class="px-2.5 py-1 rounded-lg bg-slate-100">0 words</span>
+                <span id="sentence-count-pill" class="px-2.5 py-1 rounded-lg bg-slate-100">0 sentences</span>
+              </div>
+            </div>
+
+            <textarea
+              id="writing-textarea"
+              rows="10"
+              placeholder="Start writing your response here in English..."
+              class="w-full rounded-2xl border border-slate-300 p-4 text-sm leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            ></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="evaluate-draft-btn" class="btn btn-primary">
+                  Evaluate &amp; Save Score
+                </button>
+                <button type="button" id="insert-starter-btn" class="btn btn-secondary">
+                  Insert Starter Frame
+                </button>
+                <button type="button" id="clear-draft-btn" class="btn btn-red-soft btn-sm px-3 py-2 rounded-xl">
+                  Clear Draft
+                </button>
+              </div>
+
+              <div id="teacher-score-override" class="staff-only flex items-center gap-2">
+                <label for="manual-score-input" class="text-xs font-semibold text-slate-600">Score (0-100):</label>
+                <input
+                  id="manual-score-input"
+                  type="number"
+                  min="0"
+                  max="100"
+                  class="w-20 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Feedback & Rubric Breakdown -->
+          <div id="feedback-panel" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Writing Rubric &amp; Feedback</h3>
+            <div id="feedback-content" class="text-sm text-slate-600">
+              Select a unit and click <strong>Evaluate &amp; Save Score</strong> to receive structured feedback on structure, length, and clarity.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CURRICULUM (MEGA GOAL 1.1 - 1.6) -->
+    <section id="tab-curriculum" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Mega Goal 1.1 – 1.6 Curriculum Stages</h2>
+            <p class="text-xs text-slate-500">All units from Mega Goal 1.1 to 1.6 are preloaded. Filter by series, add custom stages, or edit/delete as permitted.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="curriculum-series-filter" class="text-xs font-semibold text-slate-600">Series:</label>
+            <select id="curriculum-series-filter" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="ALL">All Series (1.1 – 1.6)</option>
+              <option value="Mega Goal 1.1">Mega Goal 1.1</option>
+              <option value="Mega Goal 1.2">Mega Goal 1.2</option>
+              <option value="Mega Goal 1.3">Mega Goal 1.3</option>
+              <option value="Mega Goal 1.4">Mega Goal 1.4</option>
+              <option value="Mega Goal 1.5">Mega Goal 1.5</option>
+              <option value="Mega Goal 1.6">Mega Goal 1.6</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Add / Edit Stage Form (Admin / Teacher) -->
+        <form id="stage-form" class="staff-only rounded-2xl bg-slate-50 border border-slate-200 p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
+          <input type="hidden" id="stage-edit-id" />
+          <div class="md:col-span-3">
+            <label for="stage-series-input" class="block text-xs font-semibold text-slate-600 mb-1">Series</label>
+            <select id="stage-series-input" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="Mega Goal 1.1">Mega Goal 1.1</option>
+              <option value="Mega Goal 1.2">Mega Goal 1.2</option>
+              <option value="Mega Goal 1.3">Mega Goal 1.3</option>
+              <option value="Mega Goal 1.4">Mega Goal 1.4</option>
+              <option value="Mega Goal 1.5">Mega Goal 1.5</option>
+              <option value="Mega Goal 1.6">Mega Goal 1.6</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+          <div class="md:col-span-4">
+            <label for="stage-title-input" class="block text-xs font-semibold text-slate-600 mb-1">Unit / Stage Title</label>
+            <input id="stage-title-input" type="text" required placeholder="e.g., MG 1.1 · Unit 1: Big Changes" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div class="md:col-span-3">
+            <label for="stage-skill-input" class="block text-xs font-semibold text-slate-600 mb-1">Writing Skill</label>
+            <input id="stage-skill-input" type="text" required placeholder="e.g., Opinion Paragraph" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="stage-target-input" class="block text-xs font-semibold text-slate-600 mb-1">Target %</label>
+            <input id="stage-target-input" type="number" min="50" max="100" value="85" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div class="md:col-span-9">
+            <label for="stage-hint-input" class="block text-xs font-semibold text-slate-600 mb-1">Prompt Guidance</label>
+            <input id="stage-hint-input" type="text" required placeholder="Write clear instructions for students..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+          </div>
+          <div class="md:col-span-3 flex items-end gap-2">
+            <button type="submit" id="stage-submit-btn" class="btn btn-primary w-full">Save Stage</button>
+            <button type="button" id="stage-cancel-edit-btn" class="btn btn-secondary hidden">Cancel</button>
+          </div>
+        </form>
+
+        <div id="curriculum-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CLASSES & STUDENTS -->
+    <section id="tab-classes" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Classes Panel -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-slate-900">Classes</h2>
+          <form id="class-form" class="staff-only space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div>
+              <label for="class-name-input" class="block text-xs font-semibold text-slate-600 mb-1">Class Name</label>
+              <input id="class-name-input" type="text" required placeholder="e.g., Grade 10 - Section A" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+            </div>
+            <div>
+              <label for="class-teacher-select" class="block text-xs font-semibold text-slate-600 mb-1">Assigned Teacher</label>
+              <select id="class-teacher-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">Add Class</button>
+          </form>
+          <div id="classes-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Students Panel -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 class="text-base font-bold text-slate-900">Students Directory</h2>
+            <span id="students-count-badge" class="pill pill-purple">0 Students</span>
+          </div>
+
+          <form id="student-form" class="staff-only grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <input id="student-name-input" type="text" required placeholder="Student full name" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+            <select id="student-class-select" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+            <button type="submit" class="btn btn-primary">Add Student</button>
+          </form>
+
+          <div id="students-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TEACHERS & PERMISSIONS (ADMIN) -->
+    <section id="tab-staff" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-slate-900">Role &amp; Delete Permissions</h2>
+          <p class="text-xs text-slate-500">
+            School Admin controls whether teachers are allowed to delete students or classes. Students never have edit or delete access.
+          </p>
+          <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-purple-50 border border-purple-200 cursor-pointer">
+            <div>
+              <div class="text-sm font-bold text-slate-900">Allow Teachers to Delete Students &amp; Classes</div>
+              <div class="text-xs text-slate-600">When off, only School Admin can delete records.</div>
+            </div>
+            <input id="allow-teacher-delete-toggle" type="checkbox" class="w-5 h-5 accent-purple-700" />
+          </label>
+
+          <form id="teacher-form" class="space-y-3 pt-2 border-t border-slate-100">
+            <h3 class="text-sm font-bold text-slate-800">Add New Teacher</h3>
+            <input id="teacher-name-input" type="text" required placeholder="Teacher name (e.g., Nora Al-Harbi)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <input id="teacher-subject-input" type="text" required placeholder="Track / Focus (e.g., Mega Goal 1.1–1.3)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <button type="submit" class="btn btn-primary w-full">Add Teacher</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="text-base font-bold text-slate-900">Teaching Staff</h2>
+          <div id="teachers-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BACKUP & RESTORE -->
+    <section id="tab-backup" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Backup &amp; Restore</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Export your entire workspace (classes, students, curriculum stages, drafts, and permissions) as a JSON file, import a saved backup, or reset to default Mega Goal 1.1–1.6 data.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" id="export-backup-btn" class="btn btn-primary">
+            Export JSON Backup
+          </button>
+          <label class="btn btn-secondary cursor-pointer">
+            Import JSON Backup
+            <input id="import-backup-input" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+          <button type="button" id="reset-default-btn" class="btn btn-red-soft btn-sm px-4 py-2.5 rounded-xl">
+            Reset Default Data
+          </button>
+        </div>
+
+        <pre id="backup-preview-box" class="rounded-xl bg-slate-900 text-emerald-300 text-xs p-4 overflow-x-auto max-h-72"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="rounded-xl bg-slate-900 text-white px-4 py-3 shadow-xl text-xs sm:text-sm font-medium"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "write_up_mega_goal_state_v1";
+
+      // Build curriculum stages covering Mega Goal 1.1 through Mega Goal 1.6
+      const megaGoalCurriculumStages = [
+        // Mega Goal 1.1
+        {
+          id: "mg11-u1",
+          series: "Mega Goal 1.1",
+          title: "MG 1.1 · Unit 1: Big Changes",
+          skillTag: "Transformation Essay",
+          targetScore: 85,
+          promptHint: "Write about a major positive transformation in your community or lifestyle using past and present tenses."
+        },
+        {
+          id: "mg11-u2",
+          series: "Mega Goal 1.1",
+          title: "MG 1.1 · Unit 2: Careers",
+          skillTag: "Career Profile Paragraph",
+          targetScore: 85,
+          promptHint: "Describe a future career path, required skills, and why it matches your strengths."
+        },
+        {
+          id: "mg11-u3",
+          series: "Mega Goal 1.1",
+          title: "MG 1.1 · Unit 3: What Will Be, Will Be",
+          skillTag: "Future Predictions",
+          targetScore: 85,
+          promptHint: "Write predictions about technology, work, or daily life using future forms with clear supporting reasons."
+        },
+        // Mega Goal 1.2
+        {
+          id: "mg12-u1",
+          series: "Mega Goal 1.2",
+          title: "MG 1.2 · Unit 1: Did You Hurt Yourself?",
+          skillTag: "Accident & Safety Report",
+          targetScore: 85,
+          promptHint: "Narrate a minor accident or safety hazard and write practical prevention tips using cause-and-effect linkers."
+        },
+        {
+          id: "mg12-u2",
+          series: "Mega Goal 1.2",
+          title: "MG 1.2 · Unit 2: Take My Advice",
+          skillTag: "Advice & Solutions",
+          targetScore: 85,
+          promptHint: "Address a common student challenge and offer structured advice using modals and clear examples."
+        },
+        {
+          id: "mg12-u3",
+          series: "Mega Goal 1.2",
+          title: "MG 1.2 · Unit 3: You've Got Mail!",
+          skillTag: "Formal & Friendly Email",
+          targetScore: 85,
+          promptHint: "Compose a well-structured email with a clear subject line, opening, purpose, and polite closing."
+        },
+        {
+          id: "mg12-u4",
+          series: "Mega Goal 1.2",
+          title: "MG 1.2 · Unit 4: Wishful Thinking",
+          skillTag: "Descriptive Lifestyle Essay",
+          targetScore: 85,
+          promptHint: "Describe an ideal day or dream scenario vividly while balancing pros, cons, and realistic reflections."
+        },
+        // Mega Goal 1.3
+        {
+          id: "mg13-u1",
+          series: "Mega Goal 1.3",
+          title: "MG 1.3 · Unit 1: Complaints, Complaints",
+          skillTag: "Service Complaint Letter",
+          targetScore: 85,
+          promptHint: "Write a polite, specific service or product complaint explaining the issue and desired resolution."
+        },
+        {
+          id: "mg13-u2",
+          series: "Mega Goal 1.3",
+          title: "MG 1.3 · Unit 2: I Wonder What Happened",
+          skillTag: "Mystery & Speculation",
+          targetScore: 85,
+          promptHint: "Analyze an intriguing event or mystery using past tenses, speculation modals, and sequence markers."
+        },
+        {
+          id: "mg13-u3",
+          series: "Mega Goal 1.3",
+          title: "MG 1.3 · Unit 3: If It Hadn't Happened",
+          skillTag: "Hypothetical Impact & Reflection",
+          targetScore: 85,
+          promptHint: "Explore how an invention, choice, or turning point shaped outcomes using conditional reflections."
+        },
+        {
+          id: "mg13-u4",
+          series: "Mega Goal 1.3",
+          title: "MG 1.3 · Unit 4: What They Said",
+          skillTag: "Reported Speech & Summary",
+          targetScore: 85,
+          promptHint: "Summarize advice, quotes, or interviews accurately using reported speech and cohesive transitions."
+        },
+        // Mega Goal 1.4
+        {
+          id: "mg14-u1",
+          series: "Mega Goal 1.4",
+          title: "MG 1.4 · Unit 1: Culture & Heritage",
+          skillTag: "Cultural Tradition Essay",
+          targetScore: 85,
+          promptHint: "Present a cultural tradition or heritage site with rich imagery, historical context, and personal insight."
+        },
+        {
+          id: "mg14-u2",
+          series: "Mega Goal 1.4",
+          title: "MG 1.4 · Unit 2: Innovation & Discovery",
+          skillTag: "Explanatory Process Paragraph",
+          targetScore: 85,
+          promptHint: "Explain how a modern innovation works or solves a real-world problem step by step."
+        },
+        {
+          id: "mg14-u3",
+          series: "Mega Goal 1.4",
+          title: "MG 1.4 · Unit 3: Global Perspectives",
+          skillTag: "Compare & Contrast Writing",
+          targetScore: 85,
+          promptHint: "Compare two approaches, habits, or places highlighting similarities, differences, and a clear conclusion."
+        },
+        {
+          id: "mg14-u4",
+          series: "Mega Goal 1.4",
+          title: "MG 1.4 · Unit 4: Media & Communication",
+          skillTag: "Opinion & Argument Paragraph",
+          targetScore: 85,
+          promptHint: "State a clear viewpoint on digital communication and back it up with strong reasons and examples."
+        },
+        // Mega Goal 1.5
+        {
+          id: "mg15-u1",
+          series: "Mega Goal 1.5",
+          title: "MG 1.5 · Unit 1: Leadership & Initiative",
+          skillTag: "Profile & Impact Essay",
+          targetScore: 85,
+          promptHint: "Write about an inspiring leader or community initiative and the measurable impact achieved."
+        },
+        {
+          id: "mg15-u2",
+          series: "Mega Goal 1.5",
+          title: "MG 1.5 · Unit 2: Science & Environment",
+          skillTag: "Problem-Solution Essay",
+          targetScore: 85,
+          promptHint: "Identify an environmental challenge and propose practical, realistic solutions with expected results."
+        },
+        {
+          id: "mg15-u3",
+          series: "Mega Goal 1.5",
+          title: "MG 1.5 · Unit 3: Work & Enterprise",
+          skillTag: "Proposal & Action Plan",
+          targetScore: 85,
+          promptHint: "Draft a concise project or entrepreneurship idea outlining goals, steps, and benefits."
+        },
+        {
+          id: "mg15-u4",
+          series: "Mega Goal 1.5",
+          title: "MG 1.5 · Unit 4: Ethics & Society",
+          skillTag: "Reflective Persuasive Essay",
+          targetScore: 85,
+          promptHint: "Develop a thoughtful argument on social responsibility using balanced tone and strong topic sentences."
+        },
+        // Mega Goal 1.6
+        {
+          id: "mg16-u1",
+          series: "Mega Goal 1.6",
+          title: "MG 1.6 · Unit 1: Research & Inquiry",
+          skillTag: "Evidence-Based Summary",
+          targetScore: 85,
+          promptHint: "Synthesize key findings on a topic clearly, separating main claims from supporting details."
+        },
+        {
+          id: "mg16-u2",
+          series: "Mega Goal 1.6",
+          title: "MG 1.6 · Unit 2: Future Cities & Sustainability",
+          skillTag: "Visionary Expository Essay",
+          targetScore: 85,
+          promptHint: "Describe sustainable urban living, green spaces, and smart infrastructure with structured paragraphs."
+        },
+        {
+          id: "mg16-u3",
+          series: "Mega Goal 1.6",
+          title: "MG 1.6 · Unit 3: Persuasion & Rhetoric",
+          skillTag: "Persuasive Speech / Editorial",
+          targetScore: 85,
+          promptHint: "Write a persuasive editorial addressing an audience directly with strong hooks, evidence, and call to action."
+        },
+        {
+          id: "mg16-u4",
+          series: "Mega Goal 1.6",
+          title: "MG 1.6 · Unit 4: Portfolio & Mastery Capstone",
+          skillTag: "Multi-Paragraph Capstone Writing",
+          targetScore: 90,
+          promptHint: "Produce a polished multi-paragraph writing piece demonstrating thesis clarity, coherence, and editing precision."
+        }
+      ];
+
+      function defaultState() {
+        return {
+          role: "admin",
+          activeTab: "studio",
+          focusMode: false,
+          allowTeacherDelete: false,
+          selectedClassId: "cls-1",
+          selectedStudentId: "stu-1",
+          selectedStageId: "mg11-u1",
+          teachers: [
+            { id: "tch-1", name: "Areej Al-Huthali", subject: "Mega Goal 1.1 – 1.2" },
+            { id: "tch-2", name: "Rajia Mandili", subject: "Mega Goal 1.3 – 1.4" },
+            { id: "tch-3", name: "Faten Al-Shahri", subject: "Mega Goal 1.5 – 1.6" }
+          ],
+          classes: [
+            { id: "cls-1", name: "Secondary 1 · Section A", teacherId: "tch-1" },
+            { id: "cls-2", name: "Secondary 2 · Section B", teacherId: "tch-2" }
+          ],
+          students: [
+            { id: "stu-1", name: "Lama Al-Otaibi", classId: "cls-1" },
+            { id: "stu-2", name: "Rana Al-Ghamdi", classId: "cls-1" },
+            { id: "stu-3", name: "Joud Al-Qahtani", classId: "cls-2" }
+          ],
+          stages: megaGoalCurriculumStages.map((s) => ({ ...s })),
+          masteryByStudent: {
+            "stu-1": {
+              "mg11-u1": {
+                score: 88,
+                draft: "Over the past few years, our school has experienced big changes in how students collaborate and write. Digital learning tools have made drafting and revising clearer and more organized.",
+                feedback: "Strong topic sentence, clear tense consistency, and well-connected supporting detail."
+              }
+            }
+          }
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            teachers: Array.isArray(parsed.teachers) && parsed.teachers.length ? parsed.teachers : base.teachers,
+            classes: Array.isArray(parsed.classes) && parsed.classes.length ? parsed.classes : base.classes,
+            students: Array.isArray(parsed.students) ? parsed.students : base.students,
+            stages: Array.isArray(parsed.stages) && parsed.stages.length ? parsed.stages : base.stages,
+            masteryByStudent: parsed.masteryByStudent && typeof parsed.masteryByStudent === "object" ? parsed.masteryByStudent : {}
+          };
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast("Could not save changes to browser storage.");
+        }
+        renderBackupPreview();
+      }
+
+      function esc(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(message) {
+        const el = document.getElementById("toast-banner");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.classList.remove("show");
+        }, 2800);
+      }
+
+      // Permission helpers
+      function isAdmin() {
+        return state.role === "admin";
+      }
+
+      function isTeacher() {
+        return state.role === "teacher";
+      }
+
+      function isStudent() {
+        return state.role === "student";
+      }
+
+      function canManageCurriculumOrTeachers() {
+        return isAdmin() || isTeacher();
+      }
+
+      function canDeleteRecords() {
+        return isAdmin() || (isTeacher() && Boolean(state.allowTeacherDelete));
+      }
+
+      function ensureValidSelections() {
+        if (!state.classes.some((c) => c.id === state.selectedClassId)) {
+          state.selectedClassId = state.classes[0] ? state.classes[0].id : "";
+        }
+        const classStudents = state.students.filter((s) => !state.selectedClassId || s.classId === state.selectedClassId);
+        if (!classStudents.some((s) => s.id === state.selectedStudentId)) {
+          state.selectedStudentId = classStudents[0] ? classStudents[0].id : (state.students[0] ? state.students[0].id : "");
+        }
+        if (!state.stages.some((st) => st.id === state.selectedStageId)) {
+          state.selectedStageId = state.stages[0] ? state.stages[0].id : "";
+        }
+        if (isStudent() && (state.activeTab === "staff" || state.activeTab === "backup")) {
+          state.activeTab = "studio";
+        }
+        if (isTeacher() && state.activeTab === "staff") {
+          state.activeTab = "classes";
+        }
+      }
+
+      function applyRoleVisibility() {
+        document.querySelectorAll(".role-btn").forEach((btn) => {
+          const active = btn.dataset.role === state.role;
+          btn.className = `role-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+            active
+              ? "bg-white text-purple-900 shadow"
+              : "bg-white/10 text-white hover:bg-white/20"
+          }`;
+        });
+
+        document.querySelectorAll(".admin-only").forEach((el) => {
+          el.classList.toggle("hidden", !isAdmin());
+        });
+
+        document.querySelectorAll(".staff-only").forEach((el) => {
+          el.classList.toggle("hidden", isStudent());
+        });
+
+        // In Student role, make draft editable while locking admin/teacher controls
+        const textarea = document.getElementById("writing-textarea");
+        if (textarea) {
+          textarea.readOnly = false;
+        }
+
+        const banner = document.getElementById("role-banner");
+        if (banner) {
+          const roleMeta = {
+            admin: {
+              title: "School Admin Workspace",
+              desc: "Full oversight across Mega Goal 1.1–1.6 curriculum, teachers, classes, students, delete permissions, and JSON backups.",
+              badgeClass: "pill-purple",
+              badgeText: "Admin Access"
+            },
+            teacher: {
+              title: "Teacher Workspace",
+              desc: state.allowTeacherDelete
+                ? "Manage writing drafts, evaluate mastery, add classes/students/stages, and delete records (enabled by Admin)."
+                : "Manage writing drafts, evaluate mastery, and add classes/students/stages (record deletion requires Admin permission).",
+              badgeClass: "pill-pink",
+              badgeText: "Teacher Access"
+            },
+            student: {
+              title: "Student Workspace",
+              desc: "Select any Mega Goal 1.1–1.6 unit, write your response, check rubric feedback, and track your mastery score.",
+              badgeClass: "pill-green",
+              badgeText: "Student Access"
+            }
+          }[state.role];
+
+          banner.innerHTML = `
+            <div class="rounded-2xl bg-white border border-slate-200 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <span class="text-sm font-bold text-slate-900">${esc(roleMeta.title)}</span>
+                <span class="text-xs text-slate-500 ml-2">${esc(roleMeta.desc)}</span>
+              </div>
+              <span class="pill ${roleMeta.badgeClass} self-start sm:self-auto">${esc(roleMeta.badgeText)}</span>
+            </div>
+          `;
+        }
+
+        const focusBtn = document.getElementById("open-role-focus-btn");
+        if (focusBtn) {
+          focusBtn.textContent = state.focusMode ? "Exit Focus" : "Focus Mode";
+        }
+      }
+
+      function renderTabs() {
+        document.querySelectorAll(".nav-tab").forEach((tab) => {
+          const isActive = tab.dataset.tab === state.activeTab;
+          tab.className = `nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+            isActive
+              ? "bg-white text-purple-900 shadow-sm"
+              : "text-purple-100 hover:bg-white/10"
+          }`;
+          if (state.focusMode && tab.dataset.tab !== "studio") {
+            tab.classList.add("hidden");
+          }
+        });
+
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          const panelTab = panel.id.replace("tab-", "");
+          panel.classList.toggle("hidden", panelTab !== state.activeTab);
+        });
+      }
+
+      function renderStudio() {
+        ensureValidSelections();
+
+        const classSel = document.getElementById("class-filter-select");
+        const studentSel = document.getElementById("student-select");
+        const stageSel = document.getElementById("stage-select");
+
+        if (classSel) {
+          classSel.innerHTML = state.classes
+            .map((c) => `<option value="${esc(c.id)}" ${c.id === state.selectedClassId ? "selected" : ""}>${esc(c.name)}</option>`)
+            .join("");
+        }
+
+        const studentsInClass = state.students.filter((s) => !state.selectedClassId || s.classId === state.selectedClassId);
+        const availableStudents = studentsInClass.length ? studentsInClass : state.students;
+
+        if (studentSel) {
+          studentSel.innerHTML = availableStudents.length
+            ? availableStudents
+                .map((s) => `<option value="${esc(s.id)}" ${s.id === state.selectedStudentId ? "selected" : ""}>${esc(s.name)}</option>`)
+                .join("")
+            : `<option value="">No students available</option>`;
+        }
+
+        if (stageSel) {
+          stageSel.innerHTML = state.stages
+            .map((st) => `<option value="${esc(st.id)}" ${st.id === state.selectedStageId ? "selected" : ""}>${esc(st.title)} (${st.targetScore}%)</option>`)
+            .join("");
+        }
+
+        const activeStage = state.stages.find((st) => st.id === state.selectedStageId) || state.stages[0];
+        const stageCard = document.getElementById("active-stage-card");
+        if (stageCard && activeStage) {
+          stageCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="pill pill-purple">${esc(activeStage.series || "Mega Goal")}</span>
+              <span class="pill pill-pink">${esc(activeStage.skillTag)}</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 pt-1">${esc(activeStage.title)}</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${esc(activeStage.promptHint)}</p>
+          `;
+        }
+
+        const record =
+          (state.masteryByStudent[state.selectedStudentId] &&
+            state.masteryByStudent[state.selectedStudentId][state.selectedStageId]) ||
+          { score: 0, draft: "", feedback: "" };
+
+        const textarea = document.getElementById("writing-textarea");
+        if (textarea && document.activeElement !== textarea) {
+          textarea.value = record.draft || "";
+        }
+
+        const manualScoreInput = document.getElementById("manual-score-input");
+        if (manualScoreInput && document.activeElement !== manualScoreInput) {
+          manualScoreInput.value = record.score || 0;
+        }
+
+        const masteryBadge = document.getElementById("student-mastery-badge");
+        const masteryBar = document.getElementById("student-mastery-bar");
+        const masteryNote = document.getElementById("student-mastery-note");
+        const score = Number(record.score || 0);
+        const target = activeStage ? Number(activeStage.targetScore || 85) : 85;
+
+        if (masteryBadge) masteryBadge.textContent = `${score}%`;
+        if (masteryBar) masteryBar.style.width = `${Math.min(100, Math.max(0, score))}%`;
+        if (masteryNote) {
+          masteryNote.textContent =
+            score >= target
+              ? `Mastery target reached (${score}% / ${target}%).`
+              : `Target mastery is ${target}%. Current score: ${score}%.`;
+        }
+
+        const feedbackContent = document.getElementById("feedback-content");
+        if (feedbackContent) {
+          feedbackContent.innerHTML = record.feedback
+            ? `<div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-emerald-950 text-sm">${esc(record.feedback)}</div>`
+            : `Select a unit and click <strong>Evaluate &amp; Save Score</strong> to receive structured feedback on structure, length, and clarity.`;
+        }
+
+        updateDraftCounters();
+      }
+
+      function updateDraftCounters() {
+        const textarea = document.getElementById("writing-textarea");
+        const wordPill = document.getElementById("word-count-pill");
+        const sentencePill = document.getElementById("sentence-count-pill");
+        if (!textarea || !wordPill || !sentencePill) return;
+
+        const text = textarea.value.trim();
+        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        const sentences = text ? text.split(/[.!?]+/).map((s) => s.trim()).filter(Boolean).length : 0;
+
+        wordPill.textContent = `${words} ${words === 1 ? "word" : "words"}`;
+        sentencePill.textContent = `${sentences} ${sentences === 1 ? "sentence" : "sentences"}`;
+      }
+
+      function evaluateCurrentDraft() {
+        ensureValidSelections();
+        const textarea = document.getElementById("writing-textarea");
+        const manualInput = document.getElementById("manual-score-input");
+        if (!textarea) return;
+
+        const draft = textarea.value.trim();
+        const words = draft ? draft.split(/\s+/).filter(Boolean).length : 0;
+        const sentences = draft ? draft.split(/[.!?]+/).map((s) => s.trim()).filter(Boolean).length : 0;
+        const hasCapitalStart = /^[A-Z]/.test(draft);
+
+        let computedScore = 0;
+        if (words > 0) {
+          const lengthScore = Math.min(45, Math.round((words / 45) * 45));
+          const structureScore = Math.min(35, sentences * 12);
+          const mechanicsScore = (hasCapitalStart ? 10 : 4) + (/[.!?]$/.test(draft) ? 10 : 4);
+          computedScore = Math.min(100, lengthScore + structureScore + mechanicsScore);
+        }
+
+        if (!isStudent() && manualInput && manualInput.value !== "" && Number(manualInput.value) > 0) {
+          computedScore = Math.min(100, Math.max(0, Number(manualInput.value)));
+        }
+
+        const feedbackParts = [];
+        if (words < 20) {
+          feedbackParts.push("Expand your draft to at least 25–45 words with clear supporting ideas.");
+        } else {
+          feedbackParts.push(`Good draft length (${words} words).`);
+        }
+        if (sentences < 2) {
+          feedbackParts.push("Break your writing into at least 2–3 complete sentences.");
+        } else {
+          feedbackParts.push(`Clear sentence structure (${sentences} sentences).`);
+        }
+        if (!hasCapitalStart) {
+          feedbackParts.push("Begin your writing with a capital letter.");
+        }
+
+        const studentId = state.selectedStudentId || "guest";
+        const stageId = state.selectedStageId || "mg11-u1";
+
+        if (!state.masteryByStudent[studentId]) {
+          state.masteryByStudent[studentId] = {};
+        }
+        state.masteryByStudent[studentId][stageId] = {
+          score: computedScore,
+          draft: textarea.value,
+          feedback: feedbackParts.join(" ")
+        };
+
+        saveState();
+        renderStudio();
+        showToast(`Saved score: ${computedScore}%`);
+      }
+
+      function renderCurriculum() {
+        const container = document.getElementById("curriculum-list");
+        const stageSel = document.getElementById("stage-select");
+        if (!container || !stageSel) return;
+
+        const selectedId = state.selectedStageId || (state.stages[0] && state.stages[0].id) || "";
+        stageSel.innerHTML = state.stages
+          .map((st) => `<option value="${esc(st.id)}" ${st.id === selectedId ? "selected" : ""}>${esc(st.title)} (${st.targetScore}%)</option>`)
+          .join("");
+
+        const canManage = canManageCurriculumOrTeachers();
+        const canDelete = canDeleteRecords();
+        const seriesFilter = document.getElementById("curriculum-series-filter");
+        const activeSeries = seriesFilter ? seriesFilter.value : "ALL";
+        const filteredStages = activeSeries === "ALL"
+          ? state.stages
+          : state.stages.filter((st) => (st.series || "Custom") === activeSeries);
+
+        container.innerHTML = filteredStages.map((st, idx) => {
+          const isSelected = st.id === selectedId;
+          return `
+            <div class="stage-item ${isSelected ? "active" : ""}" data-stage-id="${esc(st.id)}">
+              <div class="stage-item-header">
+                <div>
+                  <div class="stage-title">${idx + 1}. ${esc(st.title)}</div>
+                  <div class="stage-meta">
+                    <span class="pill pill-purple">${esc(st.series || "Mega Goal")}</span>
+                    <span class="pill pill-pink">${esc(st.skillTag)}</span>
+                    <span class="pill pill-green">Target: ${st.targetScore}%</span>
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-purple-soft btn-sm select-stage-btn" data-id="${esc(st.id)}">Select</button>
+                  ${canManage ? `
+                    <button type="button" class="btn btn-pink-soft btn-sm edit-stage-btn" data-id="${esc(st.id)}">Edit</button>
+                  ` : ""}
+                  ${canDelete ? `
+                    <button type="button" class="btn btn-red-soft btn-sm del-stage-btn" data-id="${esc(st.id)}">Delete</button>
+                  ` : ""}
+                </div>
+              </div>
+              <div class="stage-hint">${esc(st.promptHint)}</div>
+            </div>
+          `;
+        }).join("") || `<div class="empty-state">No curriculum stages match the selected series.</div>`;
+      }
+
+      function renderClassesAndStudents() {
+        const classesList = document.getElementById("classes-list");
+        const studentsList = document.getElementById("students-list");
+        const countBadge = document.getElementById("students-count-badge");
+        const classTeacherSel = document.getElementById("class-teacher-select");
+        const studentClassSel = document.getElementById("student-class-select");
+
+        if (classTeacherSel) {
+          classTeacherSel.innerHTML = state.teachers
+            .map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`)
+            .join("");
+        }
+
+        if (studentClassSel) {
+          studentClassSel.innerHTML = state.classes
+            .map((c) => `<option value="${esc(c.id)}" ${c.id === state.selectedClassId ? "selected" : ""}>${esc(c.name)}</option>`)
+            .join("");
+        }
+
+        const canDelete = canDeleteRecords();
+
+        if (classesList) {
+          classesList.innerHTML = state.classes.map((cls) => {
+            const teacher = state.teachers.find((t) => t.id === cls.teacherId);
+            const enrolled = state.students.filter((s) => s.classId === cls.id);
+            const isSelected = cls.id === state.selectedClassId;
+            return `
+              <div class="rounded-xl border ${isSelected ? "border-purple-400 bg-purple-50/40" : "border-slate-200 bg-white"} p-3.5 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">${esc(cls.name)}</div>
+                    <div class="text-xs text-slate-500">Teacher: ${esc(teacher ? teacher.name : "Unassigned")} · ${enrolled.length} students</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" class="btn btn-purple-soft btn-sm select-class-btn" data-id="${esc(cls.id)}">Filter</button>
+                    ${canDelete && state.classes.length > 1 ? `
+                      <button type="button" class="btn btn-red-soft btn-sm del-class-btn" data-id="${esc(cls.id)}">Delete</button>
+                    ` : ""}
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${enrolled.map((st) => `<span class="pill pill-purple">${esc(st.name)}</span>`).join("") || `<span class="text-xs text-slate-400">No students enrolled yet</span>`}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const filteredStudents = state.selectedClassId
+          ? state.students.filter((s) => s.classId === state.selectedClassId)
+          : state.students;
+
+        if (countBadge) {
+          countBadge.textContent = `${filteredStudents.length} ${filteredStudents.length === 1 ? "Student" : "Students"}`;
+        }
+
+        if (studentsList) {
+          studentsList.innerHTML = filteredStudents.length
+            ? filteredStudents.map((stu) => {
+                const cls = state.classes.find((c) => c.id === stu.classId);
+                const stageScores = Object.values(state.masteryByStudent[stu.id] || {}).map((r) => Number(r.score || 0));
+                const avg = stageScores.length
+                  ? Math.round(stageScores.reduce((a, b) => a + b, 0) / stageScores.length)
+                  : 0;
+                return `
+                  <div class="p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white hover:bg-slate-50">
+                    <div>
+                      <div class="text-sm font-bold text-slate-900">${esc(stu.name)}</div>
+                      <div class="text-xs text-slate-500">${esc(cls ? cls.name : "General")} · Avg Mastery: <strong class="text-purple-700">${avg}%</strong></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" class="btn btn-purple-soft btn-sm open-student-studio-btn" data-id="${esc(stu.id)}" data-class-id="${esc(stu.classId)}">Open in Studio</button>
+                      ${canDelete ? `
+                        <button type="button" class="btn btn-red-soft btn-sm del-student-btn" data-id="${esc(stu.id)}">Delete</button>
+                      ` : ""}
+                    </div>
+                  </div>
+                `;
+              }).join("")
+            : `<div class="empty-state m-4">No students in this class view.</div>`;
+        }
+      }
+
+      function renderStaffAndPermissions() {
+        const toggle = document.getElementById("allow-teacher-delete-toggle");
+        if (toggle) {
+          toggle.checked = Boolean(state.allowTeacherDelete);
+        }
+
+        const teachersList = document.getElementById("teachers-list");
+        if (teachersList) {
+          teachersList.innerHTML = state.teachers.map((tch) => `
+            <div class="rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold text-slate-900">${esc(tch.name)}</div>
+                <div class="text-xs text-slate-500">${esc(tch.subject)}</div>
+              </div>
+              ${isAdmin() && state.teachers.length > 1 ? `
+                <button type="button" class="btn btn-red-soft btn-sm del-teacher-btn" data-id="${esc(tch.id)}">Remove</button>
+              ` : `<span class="pill pill-purple">Active</span>`}
+            </div>
+          `).join("");
+        }
+      }
+
+      function renderBackupPreview() {
+        const box = document.getElementById("backup-preview-box");
+        if (!box) return;
+        box.textContent = JSON.stringify(state, null, 2);
+      }
+
+      function renderAll() {
+        ensureValidSelections();
+        applyRoleVisibility();
+        renderTabs();
+        renderStudio();
+        renderCurriculum();
+        renderClassesAndStudents();
+        renderStaffAndPermissions();
+        renderBackupPreview();
+      }
+
+      // Event Listeners
+      document.querySelectorAll(".role-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.role = btn.dataset.role;
+          saveState();
+          renderAll();
+          showToast(`Switched role to ${btn.textContent.trim()}`);
+        });
+      });
+
+      const focusBtn = document.getElementById("open-role-focus-btn");
+      if (focusBtn) {
+        focusBtn.addEventListener("click", () => {
+          state.focusMode = !state.focusMode;
+          if (state.focusMode) state.activeTab = "studio";
+          saveState();
+          renderAll();
+        });
+      }
+
+      document.querySelectorAll(".nav-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.activeTab = tab.dataset.tab;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById("class-filter-select")?.addEventListener("change", (e) => {
+        state.selectedClassId = e.target.value;
+        ensureValidSelections();
+        saveState();
+        renderStudio();
+        renderClassesAndStudents();
+      });
+
+      document.getElementById("student-select")?.addEventListener("change", (e) => {
+        state.selectedStudentId = e.target.value;
+        saveState();
+        renderStudio();
+      });
+
+      document.getElementById("stage-select")?.addEventListener("change", (e) => {
+        state.selectedStageId = e.target.value;
+        saveState();
+        renderStudio();
+        renderCurriculum();
+      });
+
+      document.getElementById("writing-textarea")?.addEventListener("input", updateDraftCounters);
+
+      document.getElementById("evaluate-draft-btn")?.addEventListener("click", evaluateCurrentDraft);
+
+      document.getElementById("insert-starter-btn")?.addEventListener("click", () => {
+        const stage = state.stages.find((s) => s.id === state.selectedStageId) || state.stages[0];
+        const textarea = document.getElementById("writing-textarea");
+        if (!textarea || !stage) return;
+        const starter = `In ${stage.title} (${stage.skillTag}), I would like to share my perspective. First, `;
+        textarea.value = textarea.value.trim() ? `${textarea.value.trim()}\n\n${starter}` : starter;
+        textarea.focus();
+        updateDraftCounters();
+      });
+
+      document.getElementById("clear-draft-btn")?.addEventListener("click", () => {
+        const textarea = document.getElementById("writing-textarea");
+        if (!textarea) return;
+        textarea.value = "";
+        updateDraftCounters();
+        showToast("Draft cleared");
+      });
+
+      document.getElementById("curriculum-series-filter")?.addEventListener("change", renderCurriculum);
+
+      // Curriculum form submit (add or edit stage)
+      document.getElementById("stage-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!canManageCurriculumOrTeachers()) return;
+
+        const editId = document.getElementById("stage-edit-id")?.value.trim();
+        const series = document.getElementById("stage-series-input")?.value || "Mega Goal 1.1";
+        const title = document.getElementById("stage-title-input")?.value.trim();
+        const skillTag = document.getElementById("stage-skill-input")?.value.trim();
+        const targetScore = Math.min(100, Math.max(50, Number(document.getElementById("stage-target-input")?.value || 85)));
+        const promptHint = document.getElementById("stage-hint-input")?.value.trim();
+
+        if (!title || !skillTag || !promptHint) return;
+
+        if (editId) {
+          const idx = state.stages.findIndex((s) => s.id === editId);
+          if (idx !== -1) {
+            state.stages[idx] = { ...state.stages[idx], series, title, skillTag, targetScore, promptHint };
+            showToast("Curriculum stage updated");
+          }
+        } else {
+          const newId = `custom-${Date.now()}`;
+          state.stages.push({ id: newId, series, title, skillTag, targetScore, promptHint });
+          state.selectedStageId = newId;
+          showToast("New curriculum stage added");
+        }
+
+        document.getElementById("stage-form")?.reset();
+        document.getElementById("stage-edit-id").value = "";
+        document.getElementById("stage-submit-btn").textContent = "Save Stage";
+        document.getElementById("stage-cancel-edit-btn")?.classList.add("hidden");
+
+        saveState();
+        renderCurriculum();
+        renderStudio();
+      });
+
+      document.getElementById("stage-cancel-edit-btn")?.addEventListener("click", () => {
+        document.getElementById("stage-form")?.reset();
+        document.getElementById("stage-edit-id").value = "";
+        document.getElementById("stage-submit-btn").textContent = "Save Stage";
+        document.getElementById("stage-cancel-edit-btn")?.classList.add("hidden");
+      });
+
+      // Delegated actions on curriculum list
+      document.getElementById("curriculum-list")?.addEventListener("click", (e) => {
+        const selectBtn = e.target.closest(".select-stage-btn");
+        if (selectBtn) {
+          state.selectedStageId = selectBtn.dataset.id;
+          state.activeTab = "studio";
+          saveState();
+          renderAll();
+          return;
+        }
+
+        const editBtn = e.target.closest(".edit-stage-btn");
+        if (editBtn && canManageCurriculumOrTeachers()) {
+          const stage = state.stages.find((s) => s.id === editBtn.dataset.id);
+          if (!stage) return;
+          document.getElementById("stage-edit-id").value = stage.id;
+          document.getElementById("stage-series-input").value = stage.series || "Custom";
+          document.getElementById("stage-title-input").value = stage.title;
+          document.getElementById("stage-skill-input").value = stage.skillTag;
+          document.getElementById("stage-target-input").value = stage.targetScore;
+          document.getElementById("stage-hint-input").value = stage.promptHint;
+          document.getElementById("stage-submit-btn").textContent = "Update Stage";
+          document.getElementById("stage-cancel-edit-btn")?.classList.remove("hidden");
+          showToast("Editing stage details");
+          return;
+        }
+
+        const delBtn = e.target.closest(".del-stage-btn");
+        if (delBtn && canDeleteRecords()) {
+          state.stages = state.stages.filter((s) => s.id !== delBtn.dataset.id);
+          ensureValidSelections();
+          saveState();
+          renderAll();
+          showToast("Stage deleted");
+        }
+      });
+
+      // Class & student forms and actions
+      document.getElementById("class-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (isStudent()) return;
+        const name = document.getElementById("class-name-input")?.value.trim();
+        const teacherId = document.getElementById("class-teacher-select")?.value || (state.teachers[0] && state.teachers[0].id);
+        if (!name) return;
+        const id = `cls-${Date.now()}`;
+        state.classes.push({ id, name, teacherId });
+        state.selectedClassId = id;
+        document.getElementById("class-form")?.reset();
+        saveState();
+        renderAll();
+        showToast("Class added");
+      });
+
+      document.getElementById("student-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (isStudent()) return;
+        const name = document.getElementById("student-name-input")?.value.trim();
+        const classId = document.getElementById("student-class-select")?.value || state.selectedClassId;
+        if (!name) return;
+        const id = `stu-${Date.now()}`;
+        state.students.push({ id, name, classId });
+        state.selectedClassId = classId;
+        state.selectedStudentId = id;
+        document.getElementById("student-form")?.reset();
+        saveState();
+        renderAll();
+        showToast("Student enrolled");
+      });
+
+      document.getElementById("classes-list")?.addEventListener("click", (e) => {
+        const selBtn = e.target.closest(".select-class-btn");
+        if (selBtn) {
+          state.selectedClassId = selBtn.dataset.id;
+          ensureValidSelections();
+          saveState();
+          renderClassesAndStudents();
+          renderStudio();
+          return;
+        }
+        const delBtn = e.target.closest(".del-class-btn");
+        if (delBtn && canDeleteRecords() && state.classes.length > 1) {
+          const targetId = delBtn.dataset.id;
+          state.classes = state.classes.filter((c) => c.id !== targetId);
+          const fallbackClassId = state.classes[0].id;
+          state.students.forEach((s) => {
+            if (s.classId === targetId) s.classId = fallbackClassId;
+          });
+          ensureValidSelections();
+          saveState();
+          renderAll();
+          showToast("Class removed");
+        }
+      });
+
+      document.getElementById("students-list")?.addEventListener("click", (e) => {
+        const openBtn = e.target.closest(".open-student-studio-btn");
+        if (openBtn) {
+          state.selectedClassId = openBtn.dataset.classId || state.selectedClassId;
+          state.selectedStudentId = openBtn.dataset.id;
+          state.activeTab = "studio";
+          saveState();
+          renderAll();
+          return;
+        }
+        const delBtn = e.target.closest(".del-student-btn");
+        if (delBtn && canDeleteRecords()) {
+          const stuId = delBtn.dataset.id;
+          state.students = state.students.filter((s) => s.id !== stuId);
+          delete state.masteryByStudent[stuId];
+          ensureValidSelections();
+          saveState();
+          renderAll();
+          showToast("Student record deleted");
+        }
+      });
+
+      // Permissions & Teachers
+      document.getElementById("allow-teacher-delete-toggle")?.addEventListener("change", (e) => {
+        if (!isAdmin()) return;
+        state.allowTeacherDelete = Boolean(e.target.checked);
+        saveState();
+        renderAll();
+        showToast(state.allowTeacherDelete ? "Teacher delete permission enabled" : "Teacher delete permission disabled");
+      });
+
+      document.getElementById("teacher-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!isAdmin()) return;
+        const name = document.getElementById("teacher-name-input")?.value.trim();
+        const subject = document.getElementById("teacher-subject-input")?.value.trim();
+        if (!name || !subject) return;
+        state.teachers.push({ id: `tch-${Date.now()}`, name, subject });
+        document.getElementById("teacher-form")?.reset();
+        saveState();
+        renderAll();
+        showToast("Teacher added");
+      });
+
+      document.getElementById("teachers-list")?.addEventListener("click", (e) => {
+        const delBtn = e.target.closest(".del-teacher-btn");
+        if (delBtn && isAdmin() && state.teachers.length > 1) {
+          state.teachers = state.teachers.filter((t) => t.id !== delBtn.dataset.id);
+          saveState();
+          renderAll();
+          showToast("Teacher removed");
+        }
+      });
+
+      // Backup Export / Import / Reset
+      document.getElementById("export-backup-btn")?.addEventListener("click", () => {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `write-up-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Backup JSON downloaded");
+        } catch (err) {
+          showToast("Failed to export backup");
+        }
+      });
+
+      document.getElementById("import-backup-input")?.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || "{}"));
+            if (!imported || typeof imported !== "object") throw new Error("Invalid format");
+            state = { ...defaultState(), ...imported };
+            saveState();
+            renderAll();
+            showToast("Backup restored successfully");
+          } catch (err) {
+            showToast("Invalid backup JSON file");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("reset-default-btn")?.addEventListener("click", () => {
+        state = defaultState();
+        saveState();
+        renderAll();
+        showToast("Reset to default Mega Goal 1.1–1.6 data");
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
