@@ -4,10 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Write Up · Mega Goal 1.1–1.6 Writing & Mastery Platform</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MVda1XGiH5czbXqRffBpJ6Tie5Kd4yhk0CVmK35/b8s='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <link rel="stylesheet" href="tailwind.css" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <style>
     /* Base typography and smooth theme transitions */
     :root {
@@ -240,7 +239,7 @@
 
       <!-- Active Role Switcher & Quick Independent Role View -->
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs uppercase tracking-wider text-purple-200 font-semibold mr-1">Active Role:</span>
+        <span class="text-xs uppercase tracking-wider text-purple-200 font-semibold mr-1">Demo Role Preview:</span>
         <button type="button" data-role="admin" class="role-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">
           School Admin
         </button>
@@ -280,6 +279,12 @@
 
   <!-- Role Summary Banner -->
   <section id="role-banner" class="max-w-7xl mx-auto px-4 sm:px-6 mt-5"></section>
+  <aside class="max-w-7xl mx-auto px-4 sm:px-6 mt-3" role="note">
+    <div class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+      <strong>Demo only — not secure for real student records.</strong>
+      Roles are visual previews, not sign-in or access control. Data stays in this browser and is not encrypted or synced. Do not enter sensitive or identifiable student information.
+    </div>
+  </aside>
 
   <!-- Main Workspace -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -550,6 +555,9 @@
       "use strict";
 
       const STORAGE_KEY = "write_up_mega_goal_state_v1";
+      const VALID_TABS = new Set(["studio", "curriculum", "classes", "staff", "backup"]);
+      const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
+      const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/;
 
       // Build curriculum stages covering Mega Goal 1.1 through Mega Goal 1.6
       const megaGoalCurriculumStages = [
@@ -783,22 +791,124 @@
 
       let state = loadState();
 
+      function isRecord(value) {
+        return value !== null && typeof value === "object" && !Array.isArray(value);
+      }
+
+      function isSafeId(value) {
+        return typeof value === "string" &&
+          SAFE_ID.test(value) &&
+          !["constructor", "prototype", "toString", "valueOf", "hasOwnProperty"].includes(value);
+      }
+
+      function validateState(candidate) {
+        if (!isRecord(candidate)) throw new Error("Invalid backup format");
+
+        const base = defaultState();
+        const importedKeys = Object.keys(candidate);
+        const allowedKeys = new Set(Object.keys(base));
+        if (importedKeys.some((key) => !allowedKeys.has(key))) {
+          throw new Error("Backup contains unsupported fields");
+        }
+        const onlyKeys = (record, keys) =>
+          Object.keys(record).every((key) => keys.includes(key));
+
+        const result = { ...base, ...candidate };
+        if (!["admin", "teacher", "student"].includes(result.role) ||
+            !VALID_TABS.has(result.activeTab) ||
+            typeof result.focusMode !== "boolean" ||
+            typeof result.allowTeacherDelete !== "boolean" ||
+            !["selectedClassId", "selectedStudentId", "selectedStageId"].every(
+              (key) => result[key] === "" || isSafeId(result[key])
+            )) {
+          throw new Error("Invalid workspace settings");
+        }
+
+        const validateEntries = (entries, limit, validateEntry) => {
+          if (!Array.isArray(entries) || entries.length > limit) {
+            throw new Error("Invalid backup collection");
+          }
+          const ids = new Set();
+          entries.forEach((entry) => {
+            if (!isRecord(entry) || !isSafeId(entry.id) || ids.has(entry.id)) {
+              throw new Error("Invalid or duplicate record ID");
+            }
+            ids.add(entry.id);
+            validateEntry(entry);
+          });
+          return ids;
+        };
+        const requireText = (value, maxLength) =>
+          typeof value === "string" && value.length <= maxLength;
+
+        validateEntries(result.teachers, 500, (teacher) => {
+          if (!onlyKeys(teacher, ["id", "name", "subject"]) ||
+              !requireText(teacher.name, 200) || !requireText(teacher.subject, 300)) {
+            throw new Error("Invalid teacher record");
+          }
+        });
+        const classIds = validateEntries(result.classes, 500, (entry) => {
+          if (!onlyKeys(entry, ["id", "name", "teacherId"]) ||
+              !requireText(entry.name, 200) ||
+              (entry.teacherId !== "" && !isSafeId(entry.teacherId))) {
+            throw new Error("Invalid class record");
+          }
+        });
+        validateEntries(result.students, 5000, (student) => {
+          if (!onlyKeys(student, ["id", "name", "classId"]) ||
+              !requireText(student.name, 200) ||
+              (student.classId !== "" && !isSafeId(student.classId))) {
+            throw new Error("Invalid student record");
+          }
+        });
+        validateEntries(result.stages, 500, (stage) => {
+          if (!onlyKeys(stage, ["id", "series", "title", "skillTag", "targetScore", "promptHint"]) ||
+              !requireText(stage.series, 100) ||
+              !requireText(stage.title, 300) ||
+              !requireText(stage.skillTag, 200) ||
+              !Number.isFinite(stage.targetScore) ||
+              stage.targetScore < 50 || stage.targetScore > 100 ||
+              !requireText(stage.promptHint, 2000)) {
+            throw new Error("Invalid curriculum stage");
+          }
+        });
+
+        for (const student of result.students) {
+          if (student.classId && !classIds.has(student.classId)) {
+            throw new Error("Student references an unknown class");
+          }
+        }
+        if (!isRecord(result.masteryByStudent)) {
+          throw new Error("Invalid mastery records");
+        }
+        const masteryEntries = Object.entries(result.masteryByStudent);
+        if (masteryEntries.length > 5000) throw new Error("Too many mastery records");
+        for (const [studentId, records] of masteryEntries) {
+          if (!isSafeId(studentId) || !isRecord(records) ||
+              Object.keys(records).length > 500) {
+            throw new Error("Invalid mastery records");
+          }
+          for (const [stageId, record] of Object.entries(records)) {
+            if (!isSafeId(stageId) || !isRecord(record) ||
+                !onlyKeys(record, ["score", "draft", "feedback"]) ||
+                !Number.isFinite(record.score) || record.score < 0 || record.score > 100 ||
+                !requireText(record.draft, 100000) ||
+                !requireText(record.feedback, 5000)) {
+              throw new Error("Invalid mastery score");
+            }
+          }
+        }
+
+        return result;
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return defaultState();
-          const parsed = JSON.parse(raw);
-          const base = defaultState();
-          return {
-            ...base,
-            ...parsed,
-            teachers: Array.isArray(parsed.teachers) && parsed.teachers.length ? parsed.teachers : base.teachers,
-            classes: Array.isArray(parsed.classes) && parsed.classes.length ? parsed.classes : base.classes,
-            students: Array.isArray(parsed.students) ? parsed.students : base.students,
-            stages: Array.isArray(parsed.stages) && parsed.stages.length ? parsed.stages : base.stages,
-            masteryByStudent: parsed.masteryByStudent && typeof parsed.masteryByStudent === "object" ? parsed.masteryByStudent : {}
-          };
+          return validateState(JSON.parse(raw));
         } catch (err) {
+          showToast("Saved data is invalid; defaults are shown. Existing browser data was not removed.");
           return defaultState();
         }
       }
@@ -899,24 +1009,22 @@
         if (banner) {
           const roleMeta = {
             admin: {
-              title: "School Admin Workspace",
-              desc: "Full oversight across Mega Goal 1.1–1.6 curriculum, teachers, classes, students, delete permissions, and JSON backups.",
+              title: "Demo Admin View",
+              desc: "Role preview only; this static site does not authenticate users or enforce permissions.",
               badgeClass: "pill-purple",
-              badgeText: "Admin Access"
+              badgeText: "Demo Role"
             },
             teacher: {
-              title: "Teacher Workspace",
-              desc: state.allowTeacherDelete
-                ? "Manage writing drafts, evaluate mastery, add classes/students/stages, and delete records (enabled by Admin)."
-                : "Manage writing drafts, evaluate mastery, and add classes/students/stages (record deletion requires Admin permission).",
+              title: "Demo Teacher View",
+              desc: "Visual preview only; changes are stored locally in this browser.",
               badgeClass: "pill-pink",
-              badgeText: "Teacher Access"
+              badgeText: "Demo Role"
             },
             student: {
-              title: "Student Workspace",
-              desc: "Select any Mega Goal 1.1–1.6 unit, write your response, check rubric feedback, and track your mastery score.",
+              title: "Demo Student View",
+              desc: "Visual preview only; this is not a private student account.",
               badgeClass: "pill-green",
-              badgeText: "Student Access"
+              badgeText: "Demo Role"
             }
           }[state.role];
 
@@ -1136,7 +1244,7 @@
                   <div class="stage-meta">
                     <span class="pill pill-purple">${esc(st.series || "Mega Goal")}</span>
                     <span class="pill pill-pink">${esc(st.skillTag)}</span>
-                    <span class="pill pill-green">Target: ${st.targetScore}%</span>
+                    <span class="pill pill-green">Target: ${esc(st.targetScore)}%</span>
                   </div>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1563,12 +1671,17 @@
       document.getElementById("import-backup-input")?.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        if (file.size > MAX_BACKUP_BYTES) {
+          showToast("Backup file is too large (maximum 2 MB).");
+          e.target.value = "";
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
           try {
             const imported = JSON.parse(String(reader.result || "{}"));
-            if (!imported || typeof imported !== "object") throw new Error("Invalid format");
-            state = { ...defaultState(), ...imported };
+            const restoredState = validateState(imported);
+            state = restoredState;
             saveState();
             renderAll();
             showToast("Backup restored successfully");
